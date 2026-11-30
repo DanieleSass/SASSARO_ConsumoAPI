@@ -21,6 +21,9 @@ void main(){
 
             try{
                 String input=readln("Inserisci nome o id del pokemon: ").trim();
+                if(input.isEmpty() || input.isBlank()){
+                    continue;
+                }
                 if(input.equals("0")){
                     break;
                 }
