@@ -1,5 +1,6 @@
-package org.example;
+package API;
 
+import Modello.Pokemon;
 import com.google.gson.Gson;
 
 import java.io.IOException;
@@ -13,9 +14,11 @@ public class API {
     private final String url="https://pokeapi.co/api/v2/";
     private HttpClient client;
 
+    //per il design pattern singleton
     private static API instance = null;
 
-    private API(){
+    private API()
+    {
     client = HttpClient.newHttpClient();
     }
 
@@ -29,18 +32,9 @@ public class API {
     public Pokemon getPokemonByName(String nome) throws IOException, InterruptedException {
         HttpRequest request = HttpRequest.newBuilder()
                 .GET()
-                .uri(URI.create(url+"pokemon/"+nome))
+                .uri(URI.create(url+"pokemon/"+nome))   //completa url "di base" dichiarato sopora
                 .build();
-
-        HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
-
-        if(response.statusCode() != 200){
-            throw new IOException("Errore " + response.statusCode());
-        }
-
-        Gson gson = new Gson();
-        return gson.fromJson(response.body(), Pokemon.class);
-
+        return receiveResponse(request);
     }
     public Pokemon getPokemonById(int id) throws IOException, InterruptedException {
         HttpRequest request = HttpRequest.newBuilder()
@@ -48,12 +42,19 @@ public class API {
                 .uri(URI.create(url+"pokemon/"+id))
                 .build();
 
+        return receiveResponse(request);
+    }
+
+    private Pokemon receiveResponse(HttpRequest request) throws IOException, InterruptedException{
+        //output della richesta->risposta
         HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
 
+        //status OK ->andato a buon fine
         if(response.statusCode() != 200){
             throw new IOException("Errore " + response.statusCode());
         }
 
+        //per deserializzare la risposta da json
         Gson gson = new Gson();
         return gson.fromJson(response.body(), Pokemon.class);
     }

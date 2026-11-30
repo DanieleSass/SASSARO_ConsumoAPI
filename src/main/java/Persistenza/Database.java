@@ -1,4 +1,8 @@
-package org.example;
+package Persistenza;
+
+import Modello.Pokemon;
+import Modello.Type;
+import Modello.Types;
 
 import java.sql.*;
 import java.util.ArrayList;
@@ -6,8 +10,9 @@ import java.util.List;
 
 public class Database {
 
+    //x il design pattern singleton
     private static Database instance = null;
-    private Connection connection;
+    private final Connection connection;
 
     private Database() throws SQLException {
         connection= DriverManager.getConnection("jdbc:sqlite:pokemon.db");
@@ -64,7 +69,7 @@ public class Database {
             statement.executeUpdate();
         }
         catch (SQLException e){
-            throw new RuntimeException("Errore esecuzione operazione sul db");
+            throw new RuntimeException("Errore esecuzione operazione sul db", e);
         }
     }
 
@@ -73,35 +78,16 @@ public class Database {
             throw new RuntimeException("Impossibile connettersi al db");
         }
 
-        String query = "SELECT Id, Nome, Tipo1, Tipo2 FROM Pokemon WHERE Nome=?";
+        String query = "SELECT Id, Nome, Tipo1, Tipo2 FROM Pokemon WHERE LOWER(Nome)=LOWER(?)";
         try(PreparedStatement statement=connection.prepareStatement(query)){
             statement.setString(1,nome);
             try(ResultSet resultset=statement.executeQuery()){
-
-                //non serve il while xk non devo scorrere molti risultati ma solo 1 perchè
-                //c'è condizione nel where con un campo unique->
-                //-> max 1 solo risultato, posso usare if
-                if(resultset.next()){
-                    int id=resultset.getInt("Id");
-                    String nomePokmeon=resultset.getString("Nome");
-                    String tipo1=resultset.getString("Tipo1");
-                    String tipo2=resultset.getString("Tipo2");
-
-                    List<Types> types = new ArrayList<>();
-                    types.add(new Types(new Type(tipo1)));
-                    if(tipo2!=null){
-                        types.add(new Types(new Type(tipo2)));
-                    }
-
-                    return new Pokemon(id, nomePokmeon, types);
-
-                }
+                return getInformation(resultset);
             }
         }
         catch (SQLException e){
-            throw new RuntimeException("Errore esecuzione operazione sul db");
+            throw new RuntimeException("Errore esecuzione operazione sul db", e);
         }
-        return null;    //se non presente nel db lo prende consumando api
     }
 
     public Pokemon getPokemon(int id){
@@ -113,30 +99,34 @@ public class Database {
         try(PreparedStatement statement=connection.prepareStatement(query)){
             statement.setInt(1,id);
             try(ResultSet resultset=statement.executeQuery()){
-
-                //non serve il while xk non devo scorrere molti risultati ma solo 1 perchè
-                //c'è condizione nel where con una chiave primaria->
-                //-> max 1 solo risultato, posso usare if
-                if(resultset.next()){
-                    int idPokemon=resultset.getInt("Id");
-                    String nome=resultset.getString("Nome");
-                    String tipo1=resultset.getString("Tipo1");
-                    String tipo2=resultset.getString("Tipo2");
-
-                    List<Types> types = new ArrayList<>();
-                    types.add(new Types(new Type(tipo1)));
-                    if(tipo2!=null){
-                        types.add(new Types(new Type(tipo2)));
-                    }
-
-                    return new Pokemon(idPokemon, nome, types);
-                }
+                return getInformation(resultset);
             }
         }
         catch (SQLException e){
-            throw new RuntimeException("Errore esecuzione operazione sul db");
+            throw new RuntimeException("Errore esecuzione operazione sul db", e);
         }
-        return null;
+    }
+
+    private Pokemon getInformation(ResultSet resultset)throws SQLException{
+        //non serve il while xk non devo scorrere molti risultati ma solo 1 perchè
+        //c'è condizione nel where con una chiave primaria->
+        //-> max 1 solo risultato, posso usare if
+        if(resultset.next()){
+            int idPokemon=resultset.getInt("Id");
+            String nome=resultset.getString("Nome");
+            String tipo1=resultset.getString("Tipo1");
+            String tipo2=resultset.getString("Tipo2");
+
+            List<Modello.Types> types = new ArrayList<>();
+            types.add(new Modello.Types(new Type(tipo1)));
+            if(tipo2!=null){
+                types.add(new Types(new Type(tipo2)));
+            }
+
+            return new Pokemon(idPokemon, nome, types);
+        }
+        return null;    //servirà dopo
+        //pk se non è presente qua returna null e allora verrà fatta ricerca con API
     }
 
     private boolean testConnection(){

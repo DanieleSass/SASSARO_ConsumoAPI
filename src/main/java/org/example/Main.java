@@ -1,6 +1,6 @@
-import org.example.API;
-import org.example.Database;
-import org.example.Pokemon;
+import API.API;
+import Persistenza.Database;
+import Modello.Pokemon;
 
 import java.sql.SQLException;
 
@@ -20,7 +20,7 @@ void main(){
         while(true){
 
             try{
-                String input=readln("Inserisci nome o id del pokemon: ");
+                String input=readln("Inserisci nome o id del pokemon: ").trim();
                 if(input.equals("0")){
                     break;
                 }
@@ -39,7 +39,11 @@ void main(){
                             fonteDato="API";
                         }
                         catch (IOException e){
-                            println("Pokemon non trovato!");
+                            println("Pokemon non trovato");
+                            continue;
+                        }
+                        catch (InterruptedException e){
+                            println("Richiesta interrotta");
                             continue;
                         }
 
@@ -61,7 +65,11 @@ void main(){
                             fonteDato="API";
                         }
                         catch (IOException e){
-                            println("Pokemon non trovato!");
+                            println("Pokemon non trovato");
+                            continue;
+                        }
+                        catch (InterruptedException e){
+                            println("Richiesta interrotta");
                             continue;
                         }
 
@@ -85,7 +93,7 @@ void main(){
 
 }
 
-static boolean isInteger(String input){
+private static boolean isInteger(String input){
     try{
         Integer.parseInt(input);
         return true;

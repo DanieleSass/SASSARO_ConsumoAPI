@@ -1,4 +1,4 @@
-package org.example;
+package Modello;
 
 public record Types(Type type) {
 }
